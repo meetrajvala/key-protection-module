@@ -4,9 +4,14 @@ use crate::crypto::secret_box::SecretBox;
 use clear_on_drop::clear_stack_on_return;
 
 mod x25519;
+#[allow(dead_code)]
+pub(crate) mod xwing_ffi;
 pub use x25519::{X25519PrivateKey, X25519PublicKey};
 
-const CLEAR_STACK_PAGES: usize = 2;
+// Peak release stack usage measured on x86_64 for X-Wing (MLKEM768-X25519):
+// keygen ~10 KiB, decap ~15.1 KiB, hpke_open ~15.4 KiB, hpke_seal ~17.4 KiB.
+// 8 pages (32 KiB) covers all X-Wing operations with headroom for compiler variance.
+const CLEAR_STACK_PAGES: usize = 8;
 
 /// A trait for public keys with algorithm-specific implementations.
 pub(crate) trait PublicKeyOps: Send + Sync {
